@@ -37,6 +37,18 @@
   const desktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (!desktop) document.querySelectorAll('.tile[data-desktop-only]').forEach(t => t.remove());
   const tiles = [...document.querySelectorAll('.tile')];
+
+  // Games played only with friends online (data-online-only) can't be picked
+  // while the phone is offline: they stay in the cabinet, greyed out under an
+  // OFFLINE banner, and come back with the connection.
+  const available = tile => !('onlineOnly' in tile.dataset) || navigator.onLine;
+  const BANNER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.2a10 10 0 0 1 13 0M9 15.8a5 5 0 0 1 6 0M12 19.5h.01M3 3l18 18"/></svg>OFFLINE';
+  tiles.filter(t => 'onlineOnly' in t.dataset).forEach(t => {
+    const band = document.createElement('span');
+    band.className = 'offline-band';
+    band.innerHTML = BANNER;
+    t.append(band);
+  });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let shot = 'cabinet';
@@ -93,11 +105,22 @@
   let selectTimer = 0;
   let attractTimer = 0;
 
+  // Online or not, as it changes: the banners, and nothing picked that can't be played.
+  function showOnline() {
+    document.documentElement.classList.toggle('offline', !navigator.onLine);
+    if (selected && !available(selected)) select(null);
+    if (featured) feature(featured);
+  }
+  window.addEventListener('online', showOnline);
+  window.addEventListener('offline', showOnline);
+  showOnline();
+
   function feature(tile) {
     if (featured) featured.classList.remove('featured');
     featured = tile;
     tile.classList.add('featured');
     previewArt.replaceChildren(tile.querySelector('.art').cloneNode(true));
+    if (!available(tile)) previewArt.append(tile.querySelector('.offline-band').cloneNode(true));
     document.getElementById('preview-name').innerHTML = tile.querySelector('.tile-name').innerHTML;
     document.getElementById('preview-desc').textContent = tile.querySelector('.tile-desc').textContent;
   }
@@ -111,7 +134,7 @@
   }
 
   function select(tile) {
-    if (launching) return;
+    if (launching || (tile && !available(tile))) return;
     clearTimeout(selectTimer);
     clearTimeout(attractTimer);
     if (selected) selected.classList.remove('selected');
@@ -146,7 +169,7 @@
   }
 
   function launch(tile) {
-    if (launching) return;
+    if (launching || !available(tile)) return;
     launching = true;
     clearTimeout(selectTimer);
     clearTimeout(attractTimer);
@@ -279,12 +302,15 @@
     stickArmed = false;
     // The first push picks whatever the preview is showing.
     if (!selected) {
-      select(featured || tiles[0]);
+      select([featured, ...tiles].find(t => t && available(t)) || null);
       return;
     }
     const cols = tiles.filter(t => t.offsetTop === tiles[0].offsetTop).length;
     const step = Math.abs(x) > Math.abs(y) ? Math.sign(x) : Math.sign(y) * cols;
-    select(tiles[tiles.indexOf(selected) + step] || selected);
+    // Step over games that can't be played right now.
+    let i = tiles.indexOf(selected) + step;
+    while (tiles[i] && !available(tiles[i])) i += step;
+    select(tiles[i] || selected);
   }
 
   function setupStick() {

@@ -130,6 +130,35 @@
                   <span class="tile-name">INK KICK</span>
                   <span class="tile-desc">Watercolour arcade football, solo or with friends.</span>
                 </a>
+                <a class="tile" href="/high-noon/" data-name="HIGH NOON" data-online-only>
+                  <svg class="art" viewBox="0 0 200 110" aria-hidden="true">
+                    <rect width="200" height="110" fill="#24160e"/>
+                    <!-- The logo: the sun over a pair of saloon batwing doors. -->
+                    <g transform="translate(55 4) scale(1.42)">
+                      <g stroke="#e0a83c" stroke-width="2.6" stroke-linecap="round">
+                      <path d="M32 4v5M32 43v5M10 26h5M49 26h5M16.4 10.4l3.5 3.5M44.1 38.1l3.5 3.5M47.6 10.4l-3.5 3.5M19.9 38.1l-3.5 3.5"/>
+                      </g>
+                      <circle cx="32" cy="26" r="17" fill="#e0a83c" opacity=".22"/>
+                      <circle cx="32" cy="26" r="12.5" fill="#f2c25a"/>
+                      <rect x="6" y="28" width="3" height="30" rx="1" fill="#3a2414"/>
+                      <rect x="55" y="28" width="3" height="30" rx="1" fill="#3a2414"/>
+                      <g stroke="#3a2414" stroke-width="1.6" stroke-linejoin="round">
+                      <path d="M9 31c8-2 15 0 22 7v18H9z" fill="#9c4f27"/>
+                      <path d="M55 31c-8-2-15 0-22 7v18h22z" fill="#9c4f27"/>
+                      </g>
+                      <g stroke="#6b3418" stroke-width="1.2">
+                      <path d="M14 32v24M19 32.2v23.8M24 33.6v22.4M50 32v24M45 32.2v23.8M40 33.6v22.4"/>
+                      </g>
+                      <g fill="#3a2414">
+                      <rect x="9" y="46" width="22" height="2.4"/>
+                      <rect x="33" y="46" width="22" height="2.4"/>
+                      </g>
+                    </g>
+                  </svg>
+                  <span class="tile-name">HIGH NOON</span>
+                  <span class="tile-desc">A saloon card game with friends.</span>
+                </a>
+
               </nav>
 
               <!-- Donations. The PayPal mark says where the coin goes. -->
@@ -176,7 +205,16 @@
 
   <script src="arcade.js"></script>
   <script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      // While online, keep a copy of every game for playing offline (sw.js).
+      // Sinkhole's course editor is a page of its own.
+      navigator.serviceWorker.ready.then(reg => {
+        if (!navigator.onLine || !reg.active) return;
+        const games = [...document.querySelectorAll('.tile')].map(t => new URL(t.href).pathname);
+        reg.active.postMessage({ type: 'warm', games: ['/', ...games], extra: { '/sinkhole/': ['editor/'] } });
+      });
+    }
   </script>
   <!-- Cloudflare Web Analytics: cookieless visit counts for wabmalia.eu (one site for the whole domain). -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7b1d5560a80641709635f9bbeac60bef"}'></script>

@@ -2,7 +2,7 @@
 
 Live at https://arcade.wabmalia.eu. This is the `wabmalia.github.io` user-site repo with the custom
 domain `arcade.wabmalia.eu`, so every other Pages repo without its own domain appears under it:
-the games are at `arcade.wabmalia.eu/<repo>/` (squared, turn7, sinkhole, ink-kick). Tile links are
+the games are at `arcade.wabmalia.eu/<repo>/` (squared, turn7, sinkhole, ink-kick, high-noon). Tile links are
 root-relative (`/ink-kick/`). DNS: `arcade` CNAME to `wabmalia.github.io.` in the Hetzner zone
 `wabmalia.eu`. The old `wabmalia/arcade` repo only redirects here.
 
@@ -23,6 +23,17 @@ description beside it.
 A game that needs a keyboard can be kept off phones and tablets with a
 `data-desktop-only` attribute on its tile: it's only offered where there's a
 mouse or trackpad.
+
+A game played only with friends online gets a `data-online-only` attribute on
+its tile: offline, it stays in the cabinet greyed out under an OFFLINE banner
+and can't be picked (arcade.js).
+
+## Offline
+
+The installed arcade plays offline. While online, the arcade page asks `sw.js`
+to store every game on the tiles (its page, the files it points to, its Google
+Fonts); offline, pages and files come from that copy. Games hide their own
+multiplayer while offline.
 
 ## Link previews
 

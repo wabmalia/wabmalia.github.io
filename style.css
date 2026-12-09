@@ -269,6 +269,7 @@ html, body {
 }
 html:not(.js) .preview { display: none; }
 .preview-art {
+  position: relative;
   width: 204px;
   flex: none;
   overflow: hidden;
@@ -558,4 +559,59 @@ html:not(.js) .preview { display: none; }
   .preview-info,
   .screen-title,
   .insert-coin { transition: none; }
+}
+
+/* An online-only game while offline (arcade.js): greyed out, can't be picked,
+   an OFFLINE banner across it. The preview shows the same banner. */
+.offline-band {
+  display: none;
+}
+.offline .tile[data-online-only] {
+  pointer-events: none;
+}
+.offline .tile[data-online-only] .art,
+.offline .tile[data-online-only] .tile-name {
+  filter: grayscale(1) brightness(0.55);
+}
+.offline .offline-band,
+.preview-art .offline-band {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0.25em 0;
+  transform: translateY(-50%) rotate(-8deg);
+  background: #e2553f;
+  color: #fff6e6;
+  font-family: var(--pixel);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+.offline-band svg {
+  width: 1.4em;
+  height: 1.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.preview-art .offline-band {
+  font-size: 0.75rem;
+}
+/* On the small tiles: a banner that stays inside the tile. */
+.tile .offline-band {
+  left: 0;
+  right: 0;
+  font-size: 0.34rem;
+  transform: translateY(-50%) rotate(-6deg);
+  border-radius: 2px;
+}
+.preview-art:has(.offline-band) .art {
+  filter: grayscale(1) brightness(0.55);
 }
