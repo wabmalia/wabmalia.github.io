@@ -615,3 +615,16 @@ html:not(.js) .preview { display: none; }
 .preview-art:has(.offline-band) .art {
   filter: grayscale(1) brightness(0.55);
 }
+
+/* Saving games for offline play (offline.js): a small line under the games. */
+.offline-status {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 0.45rem;
+  letter-spacing: 0.06em;
+  color: #8a90b8;
+  text-align: center;
+}
+.offline-status.done {
+  color: #f2b134;
+}

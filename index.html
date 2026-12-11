@@ -161,6 +161,8 @@
 
               </nav>
 
+              <p class="offline-status" id="offline-status" role="status" hidden></p>
+
               <!-- Donations. The PayPal mark says where the coin goes. -->
               <a class="insert-coin" href="https://paypal.me/wabmalia" target="_blank" rel="noopener" aria-label="Insert coin: donate with PayPal">
                 INSERT COIN
@@ -204,16 +206,11 @@
   </div>
 
   <script src="arcade.js"></script>
+  <!-- While online, stores every game for playing offline (and says so below the games). -->
+  <script src="offline.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
-      // While online, keep a copy of every game for playing offline (sw.js).
-      // Sinkhole's course editor is a page of its own.
-      navigator.serviceWorker.ready.then(reg => {
-        if (!navigator.onLine || !reg.active) return;
-        const games = [...document.querySelectorAll('.tile')].map(t => new URL(t.href).pathname);
-        reg.active.postMessage({ type: 'warm', games: ['/', ...games], extra: { '/sinkhole/': ['editor/'] } });
-      });
     }
   </script>
   <!-- Cloudflare Web Analytics: cookieless visit counts for wabmalia.eu (one site for the whole domain). -->
